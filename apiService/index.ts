@@ -1,0 +1,38 @@
+import addressAPI from "./address/addressAPI";
+import addressQuery from "./address/addressQuery";
+import authAPI from "./auth/authAPI";
+import authQuery from "./auth/authQuery";
+import brandAPI from "./brand/brandAPI";
+import brandQuery from "./brand/brandQuery";
+import cartAPI from "./cart/cartAPI";
+import cartQuery from "./cart/cartQuery";
+import categoryAPI from "./category/categoryAPI";
+import categoryQuery from "./category/categoryQuery";
+import productAPI from "./product/productAPI";
+import productQuery from "./product/productQuery";
+import reviewAPI from "./review/reviewAPI";
+import reviewQuery from "./review/reviewQuery";
+import userAPI from "./user/userAPI";
+import userQuery from "./user/userQuery";
+import wishlistAPI from "./wishlist/wishlistAPI";
+import wishlistQuery from "./wishlist/wishlistQuery";
+
+export const Auth = authAPI;
+export const Product = productAPI;
+export const Brand = brandAPI;
+export const Category = categoryAPI;
+export const Cart = cartAPI;
+export const Wishlist = wishlistAPI;
+export const Address = addressAPI;
+export const Review = reviewAPI;
+export const User = userAPI;
+
+export const AuthQuery = authQuery;
+export const ProductQuery = productQuery;
+export const BrandQuery = brandQuery;
+export const CategoryQuery = categoryQuery;
+export const CartQuery = cartQuery;
+export const WishlistQuery = wishlistQuery;
+export const AddressQuery = addressQuery;
+export const ReviewQuery = reviewQuery;
+export const UserQuery = userQuery;

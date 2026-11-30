@@ -1,0 +1,8 @@
+Bundled for offline use from Google Fonts. SIL Open Font License files accompany each family.
+
+Fraunces: https://github.com/google/fonts/tree/main/ofl/fraunces
+Barlow Condensed: https://github.com/google/fonts/tree/main/ofl/barlowcondensed
+IBM Plex Mono: https://github.com/google/fonts/tree/main/ofl/ibmplexmono
+
+These are curated editorial fonts for the store's brand pages, not claims of official brand typography.
+The original brand wordmarks are separate authentic image assets. Casio's SVG viewport preserves its original aspect ratio.
