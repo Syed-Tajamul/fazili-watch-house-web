@@ -1,0 +1,151 @@
+/* Storefront Walk-In Canvas Modal (ported from fwh-web) */
+.entrance-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #1c251bbb;
+  backdrop-filter: blur(8px);
+  color: #d4f46a;
+  transition: opacity 0.35s ease;
+}
+.entrance-overlay.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+.entrance-window {
+  width: min(620px, 100%);
+  border: 1px solid #b9d96b66;
+  background: #20271d;
+  box-shadow: 0 35px 110px #0008, 8px 8px 0 #151e1399;
+  border-radius: 8px;
+  overflow: hidden;
+  animation: walkInFrame 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.entrance-chrome {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px 17px;
+  border-bottom: 1px solid #a4ba6c33;
+  font: 9px "IBM Plex Mono", var(--font-geist-mono), Consolas, monospace;
+  letter-spacing: 0.13em;
+  color: #aebd8b;
+}
+.window-pixels {
+  color: #d4f46a;
+  font-size: 9px;
+  letter-spacing: 5px;
+}
+.chrome-right {
+  margin-left: auto;
+  font-size: 8px;
+  opacity: 0.55;
+}
+.entrance-overlay .entrance-window canvas {
+  position: static;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  display: block;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.entrance-timeline {
+  height: 3px;
+  background: #d4f46a15;
+}
+.entrance-timeline span {
+  display: block;
+  height: 100%;
+  background: #d4f46a;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.entrance-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 17px 20px;
+  border-top: 1px solid #8ea55922;
+}
+.entrance-caption {
+  text-align: left;
+  font: 9px "IBM Plex Mono", var(--font-geist-mono), Consolas, monospace;
+  letter-spacing: 0.12em;
+  color: #d4f46a;
+}
+.entrance-scene-label {
+  display: block;
+  margin-top: 7px;
+  color: #a5b591;
+  font-size: 8px;
+  letter-spacing: 0.09em;
+  min-height: 12px;
+}
+.entrance-skip {
+  white-space: nowrap;
+  font: 9px "IBM Plex Mono", var(--font-geist-mono), Consolas, monospace;
+  padding: 9px 12px;
+  border: 1px solid #a6c56555;
+  background: #20271dcc;
+  color: #d4f46a;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.entrance-skip:hover {
+  background: #2a3426;
+  border-color: #d4f46a;
+}
+@keyframes walkInFrame {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 600px) {
+  .entrance-overlay {
+    padding: 18px;
+  }
+  .entrance-chrome {
+    padding: 11px 13px;
+    gap: 8px;
+    font-size: 8px;
+  }
+  .chrome-right {
+    font-size: 7px;
+  }
+  .entrance-footer {
+    padding: 15px 13px;
+    gap: 8px;
+  }
+  .entrance-caption {
+    font-size: 7px;
+    letter-spacing: 0.04em;
+  }
+  .entrance-scene-label {
+    font-size: 6px;
+    letter-spacing: 0.015em;
+  }
+  .entrance-skip {
+    font-size: 8px;
+    padding: 8px;
+  }
+  .entrance-window {
+    border-radius: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entrance-window {
+    animation: none;
+  }
+}

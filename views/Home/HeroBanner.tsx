@@ -2,10 +2,12 @@
 
 import React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Icon } from "@iconify/react";
 
 import Button from "@/components/buttons/Button";
 import { Container, Div, Eyebrow, Flex } from "@/components/general/BaseComponents";
+import WalkInModal from "@/components/modals/WalkInModal";
 import type { Watch } from "@/lib/store-data";
 import { AppRoutes } from "@/routes/routes";
 
@@ -22,6 +24,13 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   isLoadingProducts,
   tickerWords,
 }) => {
+  const router = useRouter();
+  const [walkInOpen, setWalkInOpen] = React.useState(false);
+
+  const handleWalkInComplete = React.useCallback(() => {
+    setWalkInOpen(false);
+    router.push(AppRoutes.Shop);
+  }, [router]);
   return (
     <>
       <section className="bg-forest text-cream relative overflow-hidden">
@@ -47,13 +56,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               <Link href={AppRoutes.Shop}>
                 <Button variant="lime">Find your next watch ↗</Button>
               </Link>
-              <Link
-                href={AppRoutes.About}
-                className="inline-flex items-center gap-2.5 text-xs text-[#dbe0d4] hover:text-white py-2.5 transition-colors"
+              <button
+                type="button"
+                onClick={() => setWalkInOpen(true)}
+                className="inline-flex items-center gap-2.5 text-xs text-[#dbe0d4] hover:text-white py-2.5 transition-colors cursor-pointer"
               >
                 <Icon icon="lucide:play" width={15} height={15} />
                 Step inside the store
-              </Link>
+              </button>
             </Flex>
             <Flex className="mt-11 gap-3.5 text-[#c0c9b5] font-mono text-[10px] uppercase tracking-[0.07em]">
               <span className="w-1.5 h-1.5 bg-lime shrink-0" />
@@ -81,6 +91,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           ))}
         </div>
       </div>
+      {walkInOpen && (
+        <WalkInModal open={walkInOpen} onComplete={handleWalkInComplete} />
+      )}
     </>
   );
 };
