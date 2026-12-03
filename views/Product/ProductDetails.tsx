@@ -8,15 +8,14 @@ import { ProductQuery } from "@/apiService";
 import Button from "@/components/buttons/Button";
 import ProductCard from "@/components/cards/ProductCard";
 import { Container, Div, Eyebrow, Flex, Img } from "@/components/general/BaseComponents";
-import Input from "@/components/Inputs/Input";
 import {
   formatMoney,
   mapBackendProductToWatch,
-  STORE_CONFIG,
 } from "@/lib/store-data";
 import { useStore } from "@/providers/StoreProvider";
 import { AppRoutes, buildRoute } from "@/routes/routes";
 
+import ProductLightboxModal from "./ProductLightboxModal";
 import ProductSpecs from "./ProductSpecs";
 import ProductReviews from "./ProductReviews";
 
@@ -58,8 +57,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   }, [productRes, brands, products, productUuid]);
 
   const [selectedImage, setSelectedImage] = React.useState<string>("");
-  const [pincode, setPincode] = React.useState("");
-  const [pinStatus, setPinStatus] = React.useState("");
+  const [lightboxOpen, setLightboxOpen] = React.useState(false);
 
   if (isLoading && !product) {
     return (
@@ -84,6 +82,9 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   }
 
   const activeImage = selectedImage || product.image;
+  const galleryImages =
+    product.images.length > 0 ? product.images : [product.image];
+  const activeImageIndex = Math.max(0, galleryImages.indexOf(activeImage));
   const brandObj = brands.find(
     (b) => b.backendId === product.brandId || b.name === product.brand
   );
@@ -92,23 +93,10 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
     wishlist.includes(String(product.backendId));
   const isComparing = compare.includes(product.uuid);
   const hasDiscount = product.mrp > product.price;
-  const gstAmount = Math.round(
-    (product.price * STORE_CONFIG.gstRate) / (100 + STORE_CONFIG.gstRate)
-  );
 
   const similar = products
     .filter((p) => p.brand === product.brand && p.uuid !== product.uuid)
     .slice(0, 4);
-
-  const handlePinCheck = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = pincode.trim();
-    if (!/^\d{6}$/.test(cleaned)) {
-      setPinStatus("Enter a valid 6-digit Indian PIN code.");
-      return;
-    }
-    setPinStatus(`Delivery available to ${cleaned} in 3–5 business days.`);
-  };
 
   return (
     <Container className="pb-16">
@@ -133,7 +121,19 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
 
       <div className="grid grid-cols-1 md:grid-cols-[1.1fr_1fr] gap-8 lg:gap-16 pb-14">
         <Div>
-          <div className="bg-surface-photo rounded-[4px] min-h-[360px] md:min-h-[520px] relative flex items-center justify-center p-8">
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label="Open closer look gallery"
+            onClick={() => setLightboxOpen(true)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setLightboxOpen(true);
+              }
+            }}
+            className="bg-surface-photo rounded-[4px] min-h-[360px] md:min-h-[520px] relative flex items-center justify-center p-8 cursor-zoom-in group"
+          >
             <Img
               src={activeImage}
               alt={`${product.brand} ${product.name}`}
@@ -142,7 +142,12 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
             <span className="absolute bottom-5 left-5 font-mono text-[10px] text-olive">
               REF · {product.model}
             </span>
+            <span className="absolute bottom-4 right-4 bg-cream/95 border border-border-subtle group-hover:border-ink px-3 py-1.5 rounded-[3px] text-[11px] font-medium text-ink shadow-xs transition-colors">
+              Click or tap for a closer look ↗
+            </span>
           </div>
+
+          <p className="text-[11px] text-olive mt-2.5">The details, up close.</p>
 
           {product.images.length > 1 && (
             <Flex className="gap-3 mt-3">
@@ -188,87 +193,71 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
               </>
             )}
           </Flex>
-          <p className="text-[11px] text-olive mt-1">
-            Includes {STORE_CONFIG.gstRate}% GST (approx. {formatMoney(gstAmount)})
+          <p className="text-[11px] text-olive mt-1.5">
+            {product.gstRate > 0
+              ? `Includes ${product.gstRate}% GST (approx. ${formatMoney(product.gstAmount)})`
+              : "Tax included in price"}
+            {" · "}
+            {product.stock > 0
+              ? `Listed as in stock (${product.stock} ready)`
+              : "Currently sold out"}
           </p>
 
-          <p className="text-xs text-olive leading-[1.8] my-5">
+          <p className="text-sm text-olive leading-[1.7] my-6">
             {product.description}
           </p>
 
-          <div className="flex items-center gap-2 text-[11px] text-[#596d3a] my-4">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#7a9c3f]" />
-            <span>
-              {product.stock > 0
-                ? `In stock (${product.stock} ready)`
-                : "Currently sold out"}
-            </span>
-          </div>
+          <div className="space-y-3 my-6">
+            <div>
+              <Button
+                variant={isSaved ? "lime" : "outline"}
+                className="font-semibold"
+                onClick={() => toggleWishlist(product)}
+              >
+                <span>{isSaved ? "Saved" : "Save this watch"}</span>
+                <Icon
+                  icon={isSaved ? "mdi:heart" : "mdi:heart-outline"}
+                  width={15}
+                  height={15}
+                />
+              </Button>
+            </div>
 
-          <Flex className="gap-3 my-6 flex-wrap">
             <Button
-              className="flex-1"
-              disabled={product.stock < 1}
-              onClick={() => {
-                addToCart(product, 1);
-                setCartOpen(true);
-              }}
-            >
-              Add to bag ↗
-            </Button>
-            <Button
-              variant={isSaved ? "lime" : "outline"}
-              onClick={() => toggleWishlist(product)}
-            >
-              <Icon
-                icon={isSaved ? "mdi:heart" : "mdi:heart-outline"}
-                width={17}
-                height={17}
-              />
-              {isSaved ? "Saved" : "Save"}
-            </Button>
-            <Button
-              variant={isComparing ? "primary" : "outline"}
+              width="full"
+              variant="outline"
+              className={
+                isComparing
+                  ? "bg-[#dde8cb] border-olive-dark text-ink font-medium hover:bg-[#d3e2bc]"
+                  : "bg-[#edf3e2] border-[#96ab6b] text-[#4f5f35] font-medium hover:bg-[#e3ecd4]"
+              }
               onClick={() => toggleCompare(product.uuid)}
             >
               {isComparing ? "✓ Comparing" : "+ Compare"}
             </Button>
-          </Flex>
 
-          <div className="flex gap-5 text-[10px] text-olive border-t border-border-cream py-4 flex-wrap">
-            <span className="inline-flex items-center gap-1.5">
-              <Icon icon="lucide:truck" width={15} height={15} />
-              Free shipping above {formatMoney(STORE_CONFIG.shippingThreshold)}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Icon icon="lucide:shield-check" width={15} height={15} />
-              Authentic brand watch
-            </span>
-          </div>
-
-          <form onSubmit={handlePinCheck} className="mt-2">
-            <div className="flex gap-2 items-start">
-              <Input
-                placeholder="Enter 6-digit PIN code"
-                value={pincode}
-                onChange={(e) => setPincode(e.target.value)}
-                className="mb-0"
-              />
+            <div>
               <Button
-                type="submit"
-                variant="outline"
-                size="small"
-                className="h-[42px]"
+                variant="lime"
+                disabled={product.stock < 1}
+                onClick={async () => {
+                  const added = await addToCart(product, 1);
+                  if (added) setCartOpen(true);
+                }}
               >
-                Check
+                {product.stock < 1 ? "Out of stock" : "Add to bag +"}
               </Button>
             </div>
-            {pinStatus && (
-              <p className="text-[11px] text-olive-dark mt-1">{pinStatus}</p>
-            )}
-          </form>
+          </div>
 
-          <ProductSpecs product={product} />
+          <ProductSpecs
+            product={product}
+            brandHref={
+              brandObj
+                ? buildRoute(AppRoutes.Brand, { id: brandObj.uuid })
+                : AppRoutes.Shop
+            }
+          />
         </Div>
       </div>
 
@@ -290,6 +279,14 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
         product={product}
         authUser={authUser}
         showToast={showToast}
+      />
+
+      <ProductLightboxModal
+        open={lightboxOpen}
+        onOpenChange={setLightboxOpen}
+        images={galleryImages}
+        initialIndex={activeImageIndex}
+        altTitle={`${product.brand} ${product.name}`}
       />
     </Container>
   );

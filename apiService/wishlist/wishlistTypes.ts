@@ -25,7 +25,13 @@ export interface IWishlistItem {
     price: number;
     discountPrice?: number | null;
     stockStatus?: WishlistStockStatus;
-    primaryImage?: string | null;
+    primaryImage?:
+      | {
+          imageUrl: string;
+          altText?: string | null;
+        }
+      | string
+      | null;
   };
 }
 

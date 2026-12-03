@@ -7,13 +7,13 @@ import Button from "@/components/buttons/Button";
 import { Img } from "@/components/general/BaseComponents";
 import Label from "@/components/Labels/Labels";
 import type { Watch } from "@/lib/store-data";
-import { formatMoney, STORE_CONFIG } from "@/lib/store-data";
+import { formatMoney } from "@/lib/store-data";
 import { AppRoutes, buildRoute } from "@/routes/routes";
 
 interface CompareTableProps {
   watches: Watch[];
   toggleCompare: (uuid: string) => void;
-  addToCart: (watch: Watch, qty: number) => void;
+  addToCart: (watch: Watch, qty: number) => Promise<boolean> | void;
   setCartOpen: (open: boolean) => void;
 }
 
@@ -69,7 +69,7 @@ export const CompareTable: React.FC<CompareTableProps> = ({
               "Price (incl. GST)",
               (w: (typeof watches)[number]) => formatMoney(w.price),
             ],
-            ["GST rate", () => `${STORE_CONFIG.gstRate}%`],
+            ["GST rate", (w: (typeof watches)[number]) => `${w.gstRate}%`],
             [
               "Availability",
               (w: (typeof watches)[number]) => (
@@ -102,9 +102,9 @@ export const CompareTable: React.FC<CompareTableProps> = ({
                   width="full"
                   size="small"
                   disabled={w.stock < 1}
-                  onClick={() => {
-                    addToCart(w, 1);
-                    setCartOpen(true);
+                  onClick={async () => {
+                    const added = await addToCart(w, 1);
+                    if (added) setCartOpen(true);
                   }}
                 >
                   Add to bag ↗

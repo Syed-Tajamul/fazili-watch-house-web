@@ -18,6 +18,8 @@ export interface IBackendProduct {
   price: number;
   discountPrice?: number | null;
   discountPercent?: number | null;
+  gstRate?: number;
+  gstAmount?: number;
   model: string;
   display: string;
   color: string;
@@ -51,6 +53,7 @@ export interface ICreateProductDTO {
   stockQuantity?: number;
   discountPrice?: number | null;
   discountPercent?: number | null;
+  gstRate?: number;
   categoryId?: number | null;
   brandId?: number | null;
   sku?: string | null;

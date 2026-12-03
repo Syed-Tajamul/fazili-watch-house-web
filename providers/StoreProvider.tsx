@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useRouter } from "next/navigation";
 import {
   AuthQuery,
   BrandQuery,
@@ -9,6 +10,7 @@ import {
   ProductQuery,
   WishlistQuery,
 } from "@/apiService";
+import { AppRoutes } from "@/routes/routes";
 import type { IAuthUser } from "@/apiService/auth/authTypes";
 import type { IBackendBrand } from "@/apiService/brand/brandTypes";
 import type { IBackendCategory } from "@/apiService/category/categoryTypes";
@@ -51,7 +53,7 @@ interface StoreContextValue {
   setCartOpen: (open: boolean) => void;
   setSearchOpen: (open: boolean) => void;
   setFinderOpen: (open: boolean) => void;
-  addToCart: (product: WatchProduct, qty?: number) => void;
+  addToCart: (product: WatchProduct, qty?: number) => Promise<boolean>;
   updateCartQty: (cartItemId: number, qty: number) => void;
   removeFromCart: (cartItemId: number) => void;
   clearCart: () => void;
@@ -67,6 +69,7 @@ interface StoreContextValue {
     shipping: number;
     total: number;
     gstIncluded: number;
+    gstRate: number | null;
   };
 }
 
@@ -75,6 +78,7 @@ const StoreContext = React.createContext<StoreContextValue | null>(null);
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  const router = useRouter();
   const {
     data: productsRes,
     isLoading: isLoadingProducts,
@@ -146,13 +150,18 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         item.product.discountPrice && item.product.discountPrice > 0
           ? item.product.discountPrice
           : item.product.price;
+      const primaryImg = item.product.primaryImage;
+      const resolvedImage =
+        (typeof primaryImg === "string" ? primaryImg : primaryImg?.imageUrl) ||
+        matched?.image ||
+        "/assets/favicon.svg";
       return {
         cartItemId: item.id,
         productId: item.productId,
         productUuid: item.product.uuid,
         name: item.product.title,
         brand: matched?.brand ?? "Fazli Watch House",
-        image: item.product.primaryImage || matched?.image || "/assets/favicon.svg",
+        image: resolvedImage,
         price: effectivePrice,
         qty: item.quantity,
         lineTotal: item.lineTotal,
@@ -180,14 +189,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const addToCart = React.useCallback(
-    async (watch: WatchProduct, qty = 1) => {
+    async (watch: WatchProduct, qty = 1): Promise<boolean> => {
       if (!authUser) {
-        showToast("Please sign in on Account to add watches to your bag.");
-        return;
+        setCartOpen(false);
+        showToast("Please sign in to add watches to your bag.");
+        router.push(AppRoutes.Login);
+        return false;
       }
       if (watch.stock < 1) {
         showToast("This watch is currently sold out.");
-        return;
+        return false;
       }
       try {
         await addCartMut.mutateAsync({
@@ -196,13 +207,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
           quantity: qty,
         });
         showToast(`Added ${watch.name} to your bag.`);
+        return true;
       } catch (err) {
         showToast(
           (err as { message?: string })?.message || "Could not add to bag."
         );
+        return false;
       }
     },
-    [authUser, addCartMut, showToast]
+    [authUser, addCartMut, router, showToast]
   );
 
   const updateCartQty = React.useCallback(
@@ -316,10 +329,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         ? STORE_CONFIG.shippingFee
         : 0;
     const total = subtotal + shipping;
-    const gstIncluded = Math.round(
-      (total * STORE_CONFIG.gstRate) / (100 + STORE_CONFIG.gstRate)
-    );
-    return { subtotal, savings, shipping, total, gstIncluded };
+    const gstIncluded =
+      cartRes?.data?.summary?.gstIncluded ??
+      cartRes?.data?.summary?.estimatedTax ??
+      0;
+    const gstRate = cartRes?.data?.summary?.gstRate ?? null;
+    return { subtotal, savings, shipping, total, gstIncluded, gstRate };
   }, [cartRes, cart]);
 
   const value: StoreContextValue = {

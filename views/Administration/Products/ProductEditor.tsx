@@ -35,6 +35,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({
     movement: "Automatic",
     strapMaterial: "Stainless Steel",
     stockQuantity: "10",
+    gstRate: "0",
     brandId: "",
     categoryId: "",
   });
@@ -66,6 +67,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({
         movement: formData.movement,
         strapMaterial: formData.strapMaterial,
         stockQuantity: Number(formData.stockQuantity) || 1,
+        gstRate: Number(formData.gstRate) || 0,
         brandId: formData.brandId ? Number(formData.brandId) : undefined,
         categoryId: formData.categoryId ? Number(formData.categoryId) : undefined,
       });
@@ -172,7 +174,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-medium text-ink mb-1">
                 Movement
@@ -192,6 +194,20 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({
                 type="number"
                 name="stockQuantity"
                 value={formData.stockQuantity}
+                onChange={handleChange}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-ink mb-1">
+                GST (%)
+              </label>
+              <Input
+                type="number"
+                name="gstRate"
+                min="0"
+                max="100"
+                step="0.1"
+                value={formData.gstRate}
                 onChange={handleChange}
               />
             </div>

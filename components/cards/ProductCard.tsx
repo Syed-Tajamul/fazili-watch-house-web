@@ -6,7 +6,7 @@ import { Icon } from "@iconify/react";
 
 import { Div, Flex, Img } from "@/components/general/BaseComponents";
 import Label from "@/components/Labels/Labels";
-import { formatMoney, STORE_CONFIG, type WatchProduct } from "@/lib/store-data";
+import { formatMoney, type WatchProduct } from "@/lib/store-data";
 import { useStore } from "@/providers/StoreProvider";
 import { AppRoutes, buildRoute } from "@/routes/routes";
 import { cn } from "@/utils/helper";
@@ -83,16 +83,6 @@ const ProductCard: React.FC<ProductCardProps> = ({
             height={17}
           />
         </button>
-
-        <button
-          type="button"
-          disabled={product.stock < 1}
-          aria-label={`Add ${product.name} to bag`}
-          onClick={() => addToCart(product, 1)}
-          className="absolute right-3 bottom-3 w-8 h-8 rounded-full bg-ink text-white hover:bg-olive-bright flex items-center justify-center z-10 cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          <Icon icon="mdi:plus" width={17} height={17} />
-        </button>
       </Div>
 
       <Div className="pt-4 flex-1 flex flex-col">
@@ -125,21 +115,34 @@ const ProductCard: React.FC<ProductCardProps> = ({
         </Flex>
 
         <span className="text-[10px] text-olive mt-0.5">
-          Includes GST {STORE_CONFIG.gstRate}%
+          {product.gstRate > 0
+            ? `Includes GST ${product.gstRate}%`
+            : "Tax included"}
         </span>
 
-        <button
-          type="button"
-          onClick={() => toggleCompare(product.uuid)}
-          className={cn(
-            "mt-2.5 self-start text-[11px] font-medium border px-2.5 py-1 rounded-[3px] cursor-pointer transition-colors",
-            isComparing
-              ? "bg-ink text-white border-ink"
-              : "bg-transparent text-olive border-border-subtle hover:border-ink hover:text-ink"
-          )}
-        >
-          {isComparing ? "✓ Comparing" : "+ Compare"}
-        </button>
+        <div className="mt-auto pt-3 flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={() => toggleCompare(product.uuid)}
+            className={cn(
+              "w-full py-2 px-3 rounded-[3px] border text-xs font-medium cursor-pointer transition-colors",
+              isComparing
+                ? "bg-ink text-white border-ink"
+                : "bg-transparent text-olive border-border-subtle hover:border-ink hover:text-ink"
+            )}
+          >
+            {isComparing ? "✓ Comparing" : "+ Compare"}
+          </button>
+
+          <button
+            type="button"
+            disabled={product.stock < 1}
+            onClick={() => addToCart(product, 1)}
+            className="w-full py-2.5 px-3 rounded-[3px] border border-border-subtle bg-cream hover:bg-surface-warm hover:border-ink text-ink text-xs font-semibold cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            {product.stock < 1 ? "Out of stock" : "Add to bag +"}
+          </button>
+        </div>
       </Div>
     </article>
   );

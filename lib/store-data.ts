@@ -19,6 +19,8 @@ export interface WatchProduct {
   color: string;
   price: number;
   mrp: number;
+  gstRate: number;
+  gstAmount: number;
   stock: number;
   stockStatus: "in_stock" | "low_stock" | "out_of_stock";
   movement: string;
@@ -42,7 +44,6 @@ export interface WatchBrand {
 }
 
 export const STORE_CONFIG = {
-  gstRate: 18,
   shippingThreshold: 3000,
   shippingFee: 79,
   giftFee: 99,
@@ -105,6 +106,8 @@ export function mapBackendProductToWatch(
     color: p.color,
     price: effectivePrice,
     mrp: p.price,
+    gstRate: p.gstRate ?? 0,
+    gstAmount: p.gstAmount ?? 0,
     stock: p.stockQuantity,
     stockStatus: p.stockStatus,
     movement: p.movement,
@@ -145,5 +148,6 @@ export interface CartTotals {
   shipping: number;
   total: number;
   gstIncluded: number;
+  gstRate: number | null;
 }
 

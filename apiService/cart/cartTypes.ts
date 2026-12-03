@@ -4,24 +4,39 @@ export interface IBackendCartItem {
   productId: number;
   quantity: number;
   lineTotal: number;
+  gstRate?: number;
+  gstAmount?: number;
   product: {
     id: number;
     uuid: string;
     title: string;
     price: number;
     discountPrice?: number | null;
+    gstRate?: number;
+    gstAmount?: number;
     stockQuantity: number;
-    primaryImage?: string | null;
+    primaryImage?:
+      | {
+          imageUrl: string;
+          altText?: string | null;
+        }
+      | string
+      | null;
   };
 }
 
 export interface IBackendCart {
   items: IBackendCartItem[];
   summary: {
-    itemCount: number;
+    itemCount?: number;
+    itemsCount?: number;
     subtotal: number;
     savings: number;
-    total: number;
+    gstRate?: number | null;
+    gstIncluded?: number;
+    estimatedTax?: number;
+    total?: number;
+    grandTotal?: number;
   };
 }
 

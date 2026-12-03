@@ -377,48 +377,57 @@ const StoreOverlays: React.FC = () => {
       {!hideTray && (
         <aside
           aria-label="Selected watches for comparison"
-          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-forest text-white px-4 py-3 rounded-[4px] shadow-2xl flex items-center gap-4 max-w-[95vw] flex-wrap"
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[min(960px,calc(100%-2rem))] bg-forest text-white px-5 sm:px-6 py-3.5 rounded-[4px] shadow-2xl flex items-center justify-between gap-4 flex-wrap sm:flex-nowrap"
         >
-          <Div className="text-xs">
-            <strong className="block">{compareProducts.length} of 3 watches</strong>
-            <span className="text-[10px] text-[#bfc5b6]">
-              Compare side by side
+          <Div>
+            <strong className="block text-[15px] font-bold leading-tight">
+              {compareProducts.length} of 3 watches
+            </strong>
+            <span className="block text-xs text-[#bfc5b6] mt-1">
+              {compareProducts.length < 2
+                ? "Add another to compare."
+                : "Compare side by side."}
             </span>
           </Div>
-          <Flex className="gap-2">
-            {compareProducts.map((p) => (
-              <button
-                key={p.uuid}
-                type="button"
-                title={`Remove ${p.name}`}
-                onClick={() => toggleCompare(p.uuid)}
-                className="relative w-10 h-10 bg-surface-photo rounded p-1 cursor-pointer"
-              >
-                <Img
-                  src={p.image}
-                  alt={p.name}
-                  className="w-full h-full object-contain mix-blend-multiply"
-                />
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-ink text-white text-[10px] flex items-center justify-center">
-                  ×
-                </span>
-              </button>
-            ))}
+
+          <Flex className="gap-4 sm:gap-5 shrink-0">
+            <Flex className="gap-2.5">
+              {compareProducts.map((p) => (
+                <button
+                  key={p.uuid}
+                  type="button"
+                  title={`Remove ${p.name}`}
+                  onClick={() => toggleCompare(p.uuid)}
+                  className="relative w-11 h-[52px] bg-white rounded-[3px] p-1 cursor-pointer shrink-0"
+                >
+                  <Img
+                    src={p.image}
+                    alt={p.name}
+                    className="w-full h-full object-contain mix-blend-multiply"
+                  />
+                  <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-lime text-ink font-bold text-[10px] flex items-center justify-center shadow-xs">
+                    ×
+                  </span>
+                </button>
+              ))}
+            </Flex>
+
+            <Button
+              variant="lime"
+              onClick={() => router.push(AppRoutes.Compare)}
+              className="min-h-[50px] px-6 py-3 text-xs shrink-0"
+            >
+              Compare ({compareProducts.length}) ↗
+            </Button>
+
+            <button
+              type="button"
+              onClick={clearCompare}
+              className="text-xs text-[#d6dacb] hover:text-white underline underline-offset-4 cursor-pointer shrink-0"
+            >
+              Clear
+            </button>
           </Flex>
-          <Button
-            variant="lime"
-            size="small"
-            onClick={() => router.push(AppRoutes.Compare)}
-          >
-            Compare ({compareProducts.length}) ↗
-          </Button>
-          <button
-            type="button"
-            onClick={clearCompare}
-            className="text-[11px] text-[#bfc5b6] hover:text-white underline cursor-pointer"
-          >
-            Clear
-          </button>
         </aside>
       )}
 

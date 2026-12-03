@@ -6,7 +6,7 @@ import Link from "next/link";
 import Button from "@/components/buttons/Button";
 import { Div, Flex } from "@/components/general/BaseComponents";
 import type { CartTotals } from "@/lib/store-data";
-import { formatMoney, STORE_CONFIG } from "@/lib/store-data";
+import { formatMoney } from "@/lib/store-data";
 import { AppRoutes } from "@/routes/routes";
 
 interface CartSummaryProps {
@@ -38,7 +38,9 @@ export const CartSummary: React.FC<CartSummaryProps> = ({ totals }) => {
         </Flex>
         <Flex className="justify-between">
           <span className="text-olive">
-            Included GST ({STORE_CONFIG.gstRate}%)
+            {totals.gstRate != null
+              ? `Included GST (${totals.gstRate}%)`
+              : "Included GST"}
           </span>
           <span>{formatMoney(totals.gstIncluded)}</span>
         </Flex>
