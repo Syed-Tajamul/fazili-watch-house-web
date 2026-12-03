@@ -166,6 +166,25 @@ body {
   display: none;
 }
 
+.admin-sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(198, 205, 186, 0.22) transparent;
+}
+.admin-sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 0;
+}
+.admin-sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.admin-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(198, 205, 186, 0.2);
+  border-radius: 9999px;
+}
+.admin-sidebar-scroll:hover::-webkit-scrollbar-thumb {
+  background: rgba(212, 244, 106, 0.45);
+}
+
 /* 3D Hero New Arrivals Deck */
 .hero-stage {
   height: 560px;

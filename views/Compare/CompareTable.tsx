@@ -5,10 +5,10 @@ import Link from "next/link";
 
 import Button from "@/components/buttons/Button";
 import { Img } from "@/components/general/BaseComponents";
-import Label from "@/components/Labels/Labels";
 import type { Watch } from "@/lib/store-data";
 import { formatMoney } from "@/lib/store-data";
 import { AppRoutes, buildRoute } from "@/routes/routes";
+import { cn } from "@/utils/helper";
 
 interface CompareTableProps {
   watches: Watch[];
@@ -23,38 +23,76 @@ export const CompareTable: React.FC<CompareTableProps> = ({
   addToCart,
   setCartOpen,
 }) => {
+  const rows: Array<{
+    label: string;
+    render: (w: Watch) => React.ReactNode;
+  }> = [
+    { label: "Brand", render: (w) => w.brand },
+    { label: "Model", render: (w) => w.model },
+    {
+      label: "Price (incl. GST)",
+      render: (w) => (
+        <span className="inline-flex items-baseline gap-2 flex-wrap">
+          <span>{formatMoney(w.price)}</span>
+          {w.mrp > w.price && (
+            <del className="text-[11px] text-olive">{formatMoney(w.mrp)}</del>
+          )}
+        </span>
+      ),
+    },
+    { label: "GST rate", render: (w) => `${w.gstRate}%` },
+    {
+      label: "Availability",
+      render: (w) => (
+        <span className={w.stock > 0 ? "text-ink" : "text-status-error-text"}>
+          {w.stock > 0 ? "In stock" : "Sold out"}
+        </span>
+      ),
+    },
+    { label: "Display", render: (w) => w.category },
+    { label: "Colour", render: (w) => w.color },
+    { label: "Movement", render: (w) => w.movement },
+    { label: "Strap", render: (w) => w.strap },
+  ];
+
   return (
-    <div className="overflow-x-auto bg-white border border-border-cream rounded-[5px] p-4 md:p-6">
-      <table className="w-full border-collapse text-xs text-left">
+    <div className="overflow-x-auto border border-border-cream bg-[#fafaf5]">
+      <table className="w-full border-collapse text-left">
         <thead>
           <tr>
-            <th className="p-3 border-b border-border-cream text-olive uppercase text-[10px]">
-              Specification
+            <th className="w-[180px] sm:w-[220px] min-w-[150px] py-5 px-5 border-b border-r border-border-cream bg-[#f1f3ea] align-top text-xs font-semibold text-ink">
+              The details
             </th>
             {watches.map((w) => (
               <th
                 key={w.uuid}
-                className="p-3 border-b border-border-cream min-w-[200px] align-top"
+                className="py-5 px-6 border-b border-r last:border-r-0 border-border-cream bg-[#fafaf5] min-w-[230px] align-top font-normal"
               >
-                <button
-                  type="button"
-                  onClick={() => toggleCompare(w.uuid)}
-                  className="text-[11px] text-olive hover:text-ink underline mb-2 cursor-pointer"
+                <div className="flex justify-end mb-3">
+                  <button
+                    type="button"
+                    onClick={() => toggleCompare(w.uuid)}
+                    className="text-[11px] font-medium text-ink hover:opacity-75 underline underline-offset-4 cursor-pointer"
+                  >
+                    Remove ×
+                  </button>
+                </div>
+
+                <Link
+                  href={buildRoute(AppRoutes.Product, { id: w.uuid })}
+                  className="block group"
                 >
-                  Remove ×
-                </button>
-                <Link href={buildRoute(AppRoutes.Product, { id: w.uuid })}>
-                  <div className="bg-surface-photo rounded p-4 mb-2 h-36 flex items-center justify-center">
+                  <div className="p-2 mb-5 h-44 flex items-center justify-center">
                     <Img
                       src={w.image}
                       alt={w.name}
-                      className="max-h-full object-contain mix-blend-multiply"
+                      className="max-h-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
                     />
                   </div>
-                  <div className="font-mono text-[9px] text-olive uppercase">
+                  <div className="font-mono text-[10px] tracking-[0.14em] uppercase text-olive">
                     {w.brand}
                   </div>
-                  <div className="text-sm font-bold text-ink mt-0.5">
+                  <div className="text-base sm:text-lg font-bold tracking-tight text-ink mt-1 leading-snug group-hover:underline">
                     {w.name}
                   </div>
                 </Link>
@@ -62,52 +100,52 @@ export const CompareTable: React.FC<CompareTableProps> = ({
             ))}
           </tr>
         </thead>
+
         <tbody>
-          {[
-            ["Model", (w: (typeof watches)[number]) => w.model],
-            [
-              "Price (incl. GST)",
-              (w: (typeof watches)[number]) => formatMoney(w.price),
-            ],
-            ["GST rate", (w: (typeof watches)[number]) => `${w.gstRate}%`],
-            [
-              "Availability",
-              (w: (typeof watches)[number]) => (
-                <Label variant={w.stock > 0 ? "success" : "error"}>
-                  {w.stock > 0 ? "In stock" : "Sold out"}
-                </Label>
-              ),
-            ],
-            ["Display", (w: (typeof watches)[number]) => w.category],
-            ["Movement", (w: (typeof watches)[number]) => w.movement],
-            ["Strap", (w: (typeof watches)[number]) => w.strap],
-            ["Colour", (w: (typeof watches)[number]) => w.color],
-          ].map(([label, getter]) => (
-            <tr key={String(label)}>
-              <th className="p-3 border-b border-border-cream/70 text-olive font-medium">
-                {label as string}
-              </th>
-              {watches.map((w) => (
-                <td key={w.uuid} className="p-3 border-b border-border-cream/70">
-                  {(getter as (x: typeof w) => React.ReactNode)(w)}
-                </td>
-              ))}
-            </tr>
-          ))}
-          <tr>
-            <td className="p-3" />
+          {rows.map((row, idx) => {
+            const isShaded = idx % 2 === 1;
+            return (
+              <tr
+                key={row.label}
+                className={cn(isShaded ? "bg-[#f1f3ea]" : "bg-[#fafaf5]")}
+              >
+                <th className="py-5 px-5 border-b border-r border-border-cream text-xs font-semibold text-ink align-middle">
+                  {row.label}
+                </th>
+                {watches.map((w) => (
+                  <td
+                    key={w.uuid}
+                    className="py-5 px-6 border-b border-r last:border-r-0 border-border-cream text-xs text-ink align-middle"
+                  >
+                    {row.render(w)}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
+
+          <tr
+            className={cn(
+              rows.length % 2 === 1 ? "bg-[#f1f3ea]" : "bg-[#fafaf5]"
+            )}
+          >
+            <td className="py-5 px-5 border-r border-border-cream" />
             {watches.map((w) => (
-              <td key={w.uuid} className="p-3">
+              <td
+                key={w.uuid}
+                className="py-5 px-6 border-r last:border-r-0 border-border-cream"
+              >
                 <Button
                   width="full"
                   size="small"
+                  variant="lime"
                   disabled={w.stock < 1}
                   onClick={async () => {
                     const added = await addToCart(w, 1);
                     if (added) setCartOpen(true);
                   }}
                 >
-                  Add to bag ↗
+                  {w.stock < 1 ? "Out of stock" : "Add to bag ↗"}
                 </Button>
               </td>
             ))}

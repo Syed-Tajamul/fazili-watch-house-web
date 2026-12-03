@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import { ProductQuery } from "@/apiService";
 import type { IBackendBrand } from "@/apiService/brand/brandTypes";
@@ -10,6 +11,7 @@ import Button from "@/components/buttons/Button";
 import { Div, Flex, Img } from "@/components/general/BaseComponents";
 import SearchInput from "@/components/Inputs/SearchInput";
 import Label from "@/components/Labels/Labels";
+import Pagination, { usePagination } from "@/components/table/Pagination";
 import Table from "@/components/table/Table";
 import { formatMoney, type WatchProduct } from "@/lib/store-data";
 import { useStore } from "@/providers/StoreProvider";
@@ -20,41 +22,88 @@ interface ProductListProps {
   products: WatchProduct[];
   brands: IBackendBrand[];
   categories: IBackendCategory[];
+  onOpenEditor?: (productUuid?: string | null) => void;
 }
 
 export const ProductList: React.FC<ProductListProps> = ({
   products,
   brands,
   categories,
+  onOpenEditor,
 }) => {
+  const router = useRouter();
   const { showToast } = useStore();
   const deleteProductMut = ProductQuery.useMutationDestroyProduct();
 
   const [productSearch, setProductSearch] = React.useState("");
-  const [isEditorOpen, setIsEditorOpen] = React.useState(false);
+  const [localEditor, setLocalEditor] = React.useState<{
+    open: boolean;
+    productUuid: string | null;
+  }>({ open: false, productUuid: null });
 
-  const filteredProducts = products.filter((p) => {
-    const q = productSearch.trim().toLowerCase();
-    if (!q) return true;
+  const openEditor = (uuid: string | null = null) => {
+    if (onOpenEditor) {
+      onOpenEditor(uuid);
+    } else if (uuid) {
+      router.push(
+        `${AppRoutes.AdminProducts}/${encodeURIComponent(uuid)}`
+      );
+    } else {
+      router.push(AppRoutes.AdminProductEditor);
+    }
+  };
+
+  const filteredProducts = React.useMemo(
+    () =>
+      products.filter((p) => {
+        const q = productSearch.trim().toLowerCase();
+        if (!q) return true;
+        return (
+          p.name.toLowerCase().includes(q) ||
+          p.brand.toLowerCase().includes(q) ||
+          p.model.toLowerCase().includes(q)
+        );
+      }),
+    [products, productSearch]
+  );
+
+  const {
+    page,
+    setPage,
+    resetPage,
+    totalPages,
+    totalItems,
+    pageSize,
+    paginatedItems,
+  } = usePagination(filteredProducts, 10);
+
+  if (localEditor.open) {
     return (
-      p.name.toLowerCase().includes(q) ||
-      p.brand.toLowerCase().includes(q) ||
-      p.model.toLowerCase().includes(q)
+      <ProductEditor
+        isOpen
+        productUuid={localEditor.productUuid}
+        onClose={() => setLocalEditor({ open: false, productUuid: null })}
+        brands={brands}
+        categories={categories}
+      />
     );
-  });
+  }
 
   return (
     <div className="bg-white border border-border-cream rounded-[5px] p-6">
       <Flex className="justify-between gap-4 mb-5 flex-wrap items-center">
         <SearchInput
           placeholder="Filter watches by title, brand, or model..."
-          onSearch={setProductSearch}
+          onSearch={(val) => {
+            setProductSearch(val);
+            resetPage();
+          }}
         />
         <Flex className="gap-3 items-center">
           <span className="text-xs text-olive">
             {filteredProducts.length} watches
           </span>
-          <Button size="small" onClick={() => setIsEditorOpen(true)}>
+          <Button size="small" onClick={() => openEditor(null)}>
             + Add Watch
           </Button>
         </Flex>
@@ -69,7 +118,7 @@ export const ProductList: React.FC<ProductListProps> = ({
           { key: "stock", title: "Stock" },
           { key: "actions", title: "Actions" },
         ]}
-        data={filteredProducts.map((p) => ({
+        data={paginatedItems.map((p) => ({
           watch: (
             <Flex className="gap-3">
               <Img
@@ -93,6 +142,13 @@ export const ProductList: React.FC<ProductListProps> = ({
           ),
           actions: (
             <Flex className="gap-3">
+              <button
+                type="button"
+                onClick={() => openEditor(p.uuid)}
+                className="text-xs font-semibold text-ink underline cursor-pointer"
+              >
+                Edit
+              </button>
               <Link
                 href={buildRoute(AppRoutes.Product, { id: p.uuid })}
                 className="text-xs underline hover:text-ink"
@@ -114,11 +170,12 @@ export const ProductList: React.FC<ProductListProps> = ({
         }))}
       />
 
-      <ProductEditor
-        isOpen={isEditorOpen}
-        onClose={() => setIsEditorOpen(false)}
-        brands={brands}
-        categories={categories}
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        pageSize={pageSize}
+        onPageChange={setPage}
       />
     </div>
   );

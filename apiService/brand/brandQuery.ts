@@ -31,6 +31,13 @@ const useQueryGetAdminBrands = (params?: ISearchSortFilter) =>
     queryFn: () => brandAPI.getAdminList(params),
   });
 
+const useQueryGetAdminBrand = (uuid: string) =>
+  useQuery({
+    queryKey: [Brand_Query_Key.AdminBrands, uuid],
+    queryFn: () => brandAPI.getAdminByUuid(uuid),
+    enabled: Boolean(uuid),
+  });
+
 const useMutationCreateBrand = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -68,6 +75,7 @@ export default {
   useQueryGetBrands,
   useQueryGetBrand,
   useQueryGetAdminBrands,
+  useQueryGetAdminBrand,
   useMutationCreateBrand,
   useMutationUpdateBrand,
   useMutationDestroyBrand,

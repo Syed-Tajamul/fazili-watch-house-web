@@ -25,7 +25,12 @@ export interface IBackendProduct {
   color: string;
   movement: string;
   strapMaterial: string;
+  caseMaterial?: string | null;
+  caseSizeMm?: number | null;
+  waterResistance?: string | null;
+  warrantyMonths?: number | null;
   stockQuantity: number;
+  lowStockThreshold?: number | null;
   stockStatus: "in_stock" | "low_stock" | "out_of_stock";
   ratingAvg?: number | null;
   reviewCount?: number | null;
@@ -50,7 +55,13 @@ export interface ICreateProductDTO {
   color: string;
   movement: string;
   strapMaterial: string;
+  caseMaterial?: string | null;
+  caseSizeMm?: number | null;
+  waterResistance?: string | null;
+  warrantyMonths?: number | null;
   stockQuantity?: number;
+  lowStockThreshold?: number | null;
+  stockStatus?: "in_stock" | "low_stock" | "out_of_stock";
   discountPrice?: number | null;
   discountPercent?: number | null;
   gstRate?: number;
@@ -58,6 +69,16 @@ export interface ICreateProductDTO {
   brandId?: number | null;
   sku?: string | null;
   isNewArrival?: boolean;
+  isFeatured?: boolean;
+  isActive?: boolean;
+  images?: Array<
+    | string
+    | {
+        imageUrl: string;
+        altText?: string | null;
+        sortOrder?: number;
+      }
+  >;
   imageUrls?: string[];
 }
 

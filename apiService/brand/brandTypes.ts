@@ -7,6 +7,7 @@ export interface IBackendBrand {
   logoUrl?: string | null;
   imageUrl?: string | null;
   isActive: boolean;
+  meta?: Record<string, unknown> | null;
 }
 
 export interface ICreateBrandDTO {
@@ -16,6 +17,7 @@ export interface ICreateBrandDTO {
   logoUrl?: string | null;
   imageUrl?: string | null;
   isActive?: boolean;
+  meta?: Record<string, unknown> | null;
 }
 
 export type IUpdateBrandDTO = Partial<ICreateBrandDTO>;

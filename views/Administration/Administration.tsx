@@ -29,9 +29,13 @@ const tabMeta: Record<string, { title: string; subtitle: string }> = {
     title: "The watch collection.",
     subtitle: "Manage watches, pricing, and stock.",
   },
-  catalog: {
-    title: "Build your catalogue.",
-    subtitle: "Manage brands and product categories.",
+  brands: {
+    title: "Watch brands.",
+    subtitle: "Manage heritage brands, logos, and editorial imagery.",
+  },
+  categories: {
+    title: "Watch categories.",
+    subtitle: "Organize watch styles, parent groups, and slugs.",
   },
   orders: {
     title: "Good times, incoming.",
@@ -74,8 +78,10 @@ const tabMeta: Record<string, { title: string; subtitle: string }> = {
 export const Administration: React.FC<{ tab: string }> = ({ tab }) => {
   const { products, authUser, isBackendConnected } = useStore();
 
-  const { data: adminBrandsRes } = BrandQuery.useQueryGetAdminBrands();
-  const { data: adminCategoriesRes } = CategoryQuery.useQueryGetAdminCategories();
+  const { data: adminBrandsRes } = BrandQuery.useQueryGetAdminBrands({ limit: 100 });
+  const { data: adminCategoriesRes } = CategoryQuery.useQueryGetAdminCategories({
+    limit: 100,
+  });
   const { data: adminUsersRes } = UserQuery.useQueryGetAdminUsers();
   const { data: adminReviewsRes } = ReviewQuery.useQueryGetAdminReviews();
 
@@ -122,11 +128,10 @@ export const Administration: React.FC<{ tab: string }> = ({ tab }) => {
         />
       )}
 
-      {activeTab === "catalog" && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <BrandList brands={adminBrands} />
-          <CategoryList categories={adminCategories} />
-        </div>
+      {activeTab === "brands" && <BrandList brands={adminBrands} />}
+
+      {activeTab === "categories" && (
+        <CategoryList categories={adminCategories} />
       )}
 
       {(activeTab === "rewards" || activeTab === "promotions") && (

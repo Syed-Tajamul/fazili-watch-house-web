@@ -28,6 +28,13 @@ const getAdminList = async (params?: ISearchSortFilter) =>
     >(`/admin/brands${apiQueryGenerator(params)}`)
   ).data;
 
+const getAdminByUuid = async (uuid: string) =>
+  (
+    await apiClient.get<TApiSuccessResponse<{ brand: IBackendBrand }>>(
+      `/admin/brands/${uuid}`
+    )
+  ).data;
+
 const create = async (payload: ICreateBrandDTO) =>
   (
     await apiClient.post<TApiSuccessResponse<{ brand: IBackendBrand }>>(
@@ -51,6 +58,7 @@ export default {
   getPublicList,
   getPublicByUuid,
   getAdminList,
+  getAdminByUuid,
   create,
   update,
   destroy,

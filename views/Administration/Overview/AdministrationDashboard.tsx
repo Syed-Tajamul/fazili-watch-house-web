@@ -100,7 +100,8 @@ export const AdministrationDashboard: React.FC<AdministrationDashboardProps> = (
           <div className="flex flex-col gap-2.5">
             {[
               { label: "Manage watches", href: AppRoutes.AdminProducts },
-              { label: "Brands & categories", href: AppRoutes.AdminCatalog },
+              { label: "Manage brands", href: AppRoutes.AdminBrands },
+              { label: "Manage categories", href: AppRoutes.AdminCategories },
               { label: "Moderate reviews", href: AppRoutes.AdminRewards },
               { label: "Manage users", href: AppRoutes.AdminCustomers },
             ].map((act) => (

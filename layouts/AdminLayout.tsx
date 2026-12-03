@@ -19,24 +19,25 @@ const AdminNavList: React.FC<{ activePath?: string }> = ({
 }) => (
   <nav
     aria-label="Admin navigation"
-    className="flex md:flex-col gap-1 overflow-x-auto"
+    className="flex md:flex-col gap-1 overflow-x-auto no-scrollbar md:overflow-visible"
   >
     {AdminNavItems.map((item) => {
       const isActive =
         activePath === item.href ||
+        activePath.startsWith(`${item.href}/`) ||
         (activePath === AppRoutes.Admin && item.tab === "overview");
       return (
         <Link
           key={item.tab}
           href={item.href}
           className={cn(
-            "px-3 py-2.5 text-xs flex items-center gap-2.5 rounded-[4px] whitespace-nowrap transition-colors",
+            "px-3 py-2 text-xs flex items-center gap-2.5 rounded-[5px] whitespace-nowrap shrink-0 transition-colors",
             isActive
               ? "bg-lime text-ink font-semibold"
               : "text-[#c6cdba] hover:bg-white/10 hover:text-white"
           )}
         >
-          <Icon icon={item.icon} width={16} height={16} />
+          <Icon icon={item.icon} width={16} height={16} className="shrink-0" />
           <span>{item.label}</span>
         </Link>
       );
@@ -145,11 +146,11 @@ const AdminLayout: React.FC<ReactChildren> = ({ children }) => {
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[225px_1fr] min-h-screen bg-surface-admin">
-      <aside className="bg-forest text-[#c6cdba] p-4 md:py-6 md:px-4 md:sticky md:top-0 md:h-screen flex flex-col">
+    <div className="grid grid-cols-1 md:grid-cols-[232px_1fr] min-h-screen bg-surface-admin">
+      <aside className="bg-forest text-[#c6cdba] p-4 md:py-5 md:px-3.5 md:sticky md:top-0 md:h-screen flex flex-col md:overflow-y-auto admin-sidebar-scroll">
         <Link
           href={AppRoutes.Home}
-          className="flex items-center gap-2 text-sm font-extrabold text-white px-2 mb-4 md:mb-0"
+          className="flex items-center gap-2 text-sm font-extrabold text-white px-2 mb-4 md:mb-0 shrink-0"
         >
           <Img
             src="/assets/favicon.svg"
@@ -164,7 +165,7 @@ const AdminLayout: React.FC<ReactChildren> = ({ children }) => {
           </span>
         </Link>
 
-        <div className="hidden md:block font-mono text-[9px] tracking-[0.15em] px-3 pt-6 pb-3 text-[#869377]">
+        <div className="hidden md:block font-mono text-[9px] tracking-[0.15em] px-3 pt-5 pb-2.5 text-[#869377] shrink-0">
           STORE CONTROL
         </div>
 
@@ -172,10 +173,10 @@ const AdminLayout: React.FC<ReactChildren> = ({ children }) => {
           <ActiveAdminNavList />
         </Suspense>
 
-        <Div className="hidden md:block mt-auto pt-5 px-3 text-[10px] text-[#88967a]">
+        <Div className="hidden md:block mt-auto pt-5 border-t border-[#343d32] px-3 text-[10px] text-[#88967a] shrink-0">
           <Link
             href={AppRoutes.Home}
-            className="block text-lime text-xs mb-3 hover:underline"
+            className="block text-lime text-xs mb-2.5 hover:underline"
           >
             Visit storefront ↗
           </Link>
@@ -186,7 +187,7 @@ const AdminLayout: React.FC<ReactChildren> = ({ children }) => {
           >
             Sign out
           </button>
-          <p className="mt-4 leading-relaxed">
+          <p className="mt-3 leading-relaxed">
             {authUser.firstName} {authUser.lastName}
             <br />
             {authUser.role.toUpperCase()} ACCESS

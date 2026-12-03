@@ -31,6 +31,13 @@ const useQueryGetAdminCategories = (params?: ISearchSortFilter) =>
     queryFn: () => categoryAPI.getAdminList(params),
   });
 
+const useQueryGetAdminCategory = (uuid: string) =>
+  useQuery({
+    queryKey: [Category_Query_Key.AdminCategories, uuid],
+    queryFn: () => categoryAPI.getAdminByUuid(uuid),
+    enabled: Boolean(uuid),
+  });
+
 const useMutationCreateCategory = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -81,6 +88,7 @@ export default {
   useQueryGetCategories,
   useQueryGetCategoryBySlug,
   useQueryGetAdminCategories,
+  useQueryGetAdminCategory,
   useMutationCreateCategory,
   useMutationUpdateCategory,
   useMutationDestroyCategory,

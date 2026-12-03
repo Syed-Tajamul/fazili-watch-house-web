@@ -28,6 +28,13 @@ const getAdminList = async (params?: ISearchSortFilter) =>
     >(`/admin/categories${apiQueryGenerator(params)}`)
   ).data;
 
+const getAdminByUuid = async (uuid: string) =>
+  (
+    await apiClient.get<TApiSuccessResponse<{ category: IBackendCategory }>>(
+      `/admin/categories/${uuid}`
+    )
+  ).data;
+
 const create = async (payload: ICreateCategoryDTO) =>
   (
     await apiClient.post<TApiSuccessResponse<{ category: IBackendCategory }>>(
@@ -51,6 +58,7 @@ export default {
   getPublicList,
   getPublicBySlug,
   getAdminList,
+  getAdminByUuid,
   create,
   update,
   destroy,
