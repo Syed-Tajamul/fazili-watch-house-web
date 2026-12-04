@@ -68,8 +68,13 @@ export const CartItems: React.FC<CartItemsProps> = ({
               >
                 {line.name}
               </Link>
-              <div className="text-xs font-bold mt-1">
-                {formatMoney(line.lineTotal)}
+              <div className="text-xs font-bold mt-1 flex items-center gap-2">
+                <span>{formatMoney(line.lineTotal)}</span>
+                {line.qty > 1 && (
+                  <span className="text-[11px] font-normal text-olive">
+                    ({formatMoney(line.price)} each)
+                  </span>
+                )}
               </div>
               <Flex className="gap-3 mt-2.5 text-xs">
                 <button

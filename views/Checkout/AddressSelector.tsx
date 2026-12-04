@@ -29,8 +29,9 @@ interface AddressSelectorProps {
     state: string;
     country: string;
     postalCode: string;
-  }) => Promise<void>;
+  }) => Promise<boolean>;
   isSaving: boolean;
+  disabled?: boolean;
 }
 
 export const AddressSelector: React.FC<AddressSelectorProps> = ({
@@ -39,6 +40,7 @@ export const AddressSelector: React.FC<AddressSelectorProps> = ({
   setSelectedAddressId,
   onSaveAddress,
   isSaving,
+  disabled = false,
 }) => {
   const [fullName, setFullName] = React.useState("");
   const [phone, setPhone] = React.useState("");
@@ -47,24 +49,50 @@ export const AddressSelector: React.FC<AddressSelectorProps> = ({
   const [stateName, setStateName] = React.useState("");
   const [country, setCountry] = React.useState("India");
   const [postalCode, setPostalCode] = React.useState("");
+  const [formError, setFormError] = React.useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onSaveAddress({
-      fullName,
-      phone,
-      addressLine1,
-      city,
-      state: stateName,
-      country,
-      postalCode,
-    });
-    setFullName("");
-    setPhone("");
-    setAddressLine1("");
-    setCity("");
-    setStateName("");
-    setPostalCode("");
+    if (disabled) return;
+
+    const trimmed = {
+      fullName: fullName.trim(),
+      phone: phone.trim(),
+      addressLine1: addressLine1.trim(),
+      city: city.trim(),
+      state: stateName.trim(),
+      country: country.trim(),
+      postalCode: postalCode.trim(),
+    };
+
+    if (
+      !trimmed.fullName ||
+      !trimmed.phone ||
+      !trimmed.addressLine1 ||
+      !trimmed.city ||
+      !trimmed.state ||
+      !trimmed.country ||
+      !trimmed.postalCode
+    ) {
+      setFormError("Please fill in all required delivery address fields.");
+      return;
+    }
+
+    if (trimmed.phone.replace(/\D/g, "").length < 7) {
+      setFormError("Please enter a valid phone number.");
+      return;
+    }
+
+    setFormError("");
+    const saved = await onSaveAddress(trimmed);
+    if (saved) {
+      setFullName("");
+      setPhone("");
+      setAddressLine1("");
+      setCity("");
+      setStateName("");
+      setPostalCode("");
+    }
   };
 
   return (
@@ -91,6 +119,7 @@ export const AddressSelector: React.FC<AddressSelectorProps> = ({
                   (selectedAddressId ?? (addr.isDefault ? addr.id : null)) ===
                   addr.id
                 }
+                disabled={disabled}
                 onChange={() => setSelectedAddressId(addr.id)}
                 className="mt-0.5 accent-[#6c823e]"
               />
@@ -111,6 +140,11 @@ export const AddressSelector: React.FC<AddressSelectorProps> = ({
         className="bg-white border border-border-cream rounded-[4px] p-6"
       >
         <h2 className="text-lg font-bold mb-4">Add new delivery address</h2>
+        {formError && (
+          <div className="mb-4 rounded-[3px] bg-status-error-bg px-3 py-2 text-xs text-status-error-text">
+            {formError}
+          </div>
+        )}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
           <Input
             label="Full name"
@@ -167,6 +201,7 @@ export const AddressSelector: React.FC<AddressSelectorProps> = ({
           type="submit"
           variant="outline"
           loading={isSaving}
+          disabled={disabled}
         >
           Save address to account
         </Button>
